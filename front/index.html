@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estrela, galáxia ou quasar?</title>
+  <link rel="icon" href="img/galaxia-menu.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ============================================================ MENU -->
+  <nav class="menu" id="menu" aria-label="Menu principal">
+    <button class="menu-icone" id="menu-icone" type="button" aria-expanded="false" aria-controls="menu-gaveta"
+            aria-label="Abrir menu">
+      <img src="img/galaxia-menu.png" alt="">
+    </button>
+
+    <div class="menu-gaveta" id="menu-gaveta">
+      <ul>
+        <li><a href="#inicio" data-link="inicio">Classificar objeto</a></li>
+        <li><a href="#conceitos" data-link="conceitos">Redshift, SED e magnitude</a></li>
+        <li><a href="#objetos" data-link="objetos">Estrela, galáxia e quasar</a></li>
+        <li><a href="#sdss" data-link="sdss">O SDSS e os dados</a></li>
+        <li><a href="#modelo" data-link="modelo">O modelo</a></li>
+      </ul>
+      <p class="credito">
+        Imagem de fundo: NASA, ESA, J. Lotz, M. Mountain, A. Koekemoer e HFF Team (STScI) –
+        Telescópio Espacial Hubble.
+      </p>
+    </div>
+  </nav>
+
+  <main>
+
+    <!-- ========================================================== HOME -->
+    <section class="pagina" id="inicio" data-pagina>
+      <header class="cabecalho">
+        <p class="sobretitulo">Sloan Digital Sky Survey · DR17</p>
+        <h1>Estrela, galáxia ou quasar?</h1>
+        <p class="subtitulo">
+          Informe o brilho do objeto nos cinco filtros do telescópio e o seu redshift.
+          Um modelo de <em>machine learning</em> treinado com 80 mil objetos do SDSS faz a classificação.
+        </p>
+      </header>
+
+      <div class="grade-home">
+        <section class="cartao" aria-labelledby="titulo-form">
+          <h2 id="titulo-form">Medidas do objeto</h2>
+
+          <div class="exemplos">
+            <span>Preencher com um exemplo real:</span>
+            <button type="button" class="botao-exemplo" data-exemplo="STAR">Estrela</button>
+            <button type="button" class="botao-exemplo" data-exemplo="GALAXY">Galáxia</button>
+            <button type="button" class="botao-exemplo" data-exemplo="QSO">Quasar</button>
+          </div>
+
+          <form id="formulario" novalidate>
+            <fieldset>
+              <legend>Magnitudes <small>(quanto menor, mais brilhante · entre 5 e 35)</small></legend>
+              <div class="grade-filtros">
+                <label class="campo filtro-u">
+                  <span><b>u</b><small>ultravioleta</small></span>
+                  <input type="number" name="u" step="any" min="5" max="35" required>
+                </label>
+                <label class="campo filtro-g">
+                  <span><b>g</b><small>verde</small></span>
+                  <input type="number" name="g" step="any" min="5" max="35" required>
+                </label>
+                <label class="campo filtro-r">
+                  <span><b>r</b><small>vermelho</small></span>
+                  <input type="number" name="r" step="any" min="5" max="35" required>
+                </label>
+                <label class="campo filtro-i">
+                  <span><b>i</b><small title="infravermelho próximo">IV próximo</small></span>
+                  <input type="number" name="i" step="any" min="5" max="35" required>
+                </label>
+                <label class="campo filtro-z">
+                  <span><b>z</b><small>infravermelho</small></span>
+                  <input type="number" name="z" step="any" min="5" max="35" required>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Redshift <small>(deslocamento para o vermelho · entre -0,02 e 8)</small></legend>
+              <label class="campo campo-redshift">
+                <span>redshift</span>
+                <input type="number" name="redshift" step="any" min="-0.02" max="8" required>
+              </label>
+            </fieldset>
+
+            <p id="erro" class="erro" role="alert" hidden></p>
+
+            <div class="acoes">
+              <button type="submit" class="botao-principal" id="botao-classificar">Classificar objeto</button>
+              <button type="reset" class="botao-secundario">Limpar</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="cartao resultado" aria-labelledby="titulo-resultado" aria-live="polite">
+          <h2 id="titulo-resultado">Resultado</h2>
+
+          <div id="resultado-vazio" class="resultado-vazio">
+            <div class="orbita" aria-hidden="true"><span></span></div>
+            <p>Preencha as medidas e clique em <b>Classificar objeto</b>.</p>
+          </div>
+
+          <div id="resultado" hidden>
+            <p class="rotulo">O modelo classificou este objeto como</p>
+            <p id="classe-nome" class="classe-nome"></p>
+            <p id="classe-descricao" class="classe-descricao"></p>
+
+            <h3>Confiança do modelo</h3>
+            <ul id="probabilidades" class="probabilidades"></ul>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ===================================================== CONCEITOS -->
+    <section class="pagina pagina-texto" id="conceitos" data-pagina hidden>
+      <header class="cabecalho">
+        <p class="sobretitulo">Conceitos</p>
+        <h1>Redshift, SED e magnitude</h1>
+        <p class="subtitulo">As três ideias por trás das seis medidas que o modelo usa.</p>
+      </header>
+
+      <article class="cartao">
+        <h2>Magnitude: quanto brilha um objeto</h2>
+        <p>
+          A <b>magnitude</b> é a escala que os astrônomos usam para medir brilho. Ela tem duas
+          particularidades:
+        </p>
+        <ul>
+          <li><b>É invertida:</b> quanto <em>menor</em> o número, <em>mais brilhante</em> o objeto.
+            O Sol, visto da Terra, tem magnitude −26,7; as estrelas mais fracas visíveis a olho nu
+            ficam perto de +6; o SDSS registra objetos até cerca de +22.</li>
+          <li><b>É logarítmica:</b> uma diferença de 5 magnitudes corresponde a um fator de
+            <b>100 vezes</b> no brilho. A fórmula é <code>m = −2,5 · log₁₀(F) + constante</code>,
+            em que <code>F</code> é o fluxo de luz recebido.</li>
+        </ul>
+
+        <h3>Os cinco filtros do SDSS</h3>
+        <p>
+          A câmera do SDSS fotografa o céu através de cinco filtros, cada um deixando passar só uma
+          faixa de comprimentos de onda. Por isso cada objeto tem <b>cinco magnitudes</b>:
+        </p>
+        <div class="tabela-rolavel">
+          <table>
+            <thead><tr><th>Filtro</th><th>Faixa</th><th>Comprimento de onda central</th></tr></thead>
+            <tbody>
+              <tr><td><span class="ponto filtro-u"></span><b>u</b></td><td>ultravioleta</td><td>≈ 355 nm</td></tr>
+              <tr><td><span class="ponto filtro-g"></span><b>g</b></td><td>verde</td><td>≈ 469 nm</td></tr>
+              <tr><td><span class="ponto filtro-r"></span><b>r</b></td><td>vermelho</td><td>≈ 617 nm</td></tr>
+              <tr><td><span class="ponto filtro-i"></span><b>i</b></td><td>infravermelho próximo</td><td>≈ 748 nm</td></tr>
+              <tr><td><span class="ponto filtro-z"></span><b>z</b></td><td>infravermelho</td><td>≈ 893 nm</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          A <b>cor</b> de um objeto, para um astrônomo, é a <b>diferença entre duas magnitudes</b>,
+          como <code>u − g</code>. Ela é muito útil porque não depende da distância: um objeto mais
+          longe fica mais fraco em todos os filtros por igual, mas a diferença entre eles se mantém.
+          O nosso modelo calcula quatro cores a partir das cinco magnitudes.
+        </p>
+      </article>
+
+      <article class="cartao">
+        <h2>SED: a “impressão digital” da luz</h2>
+        <p>
+          A <b>SED</b> (do inglês <em>Spectral Energy Distribution</em>, ou distribuição espectral de
+          energia) mostra <b>quanta energia um objeto emite em cada comprimento de onda</b>. Cada tipo
+          de objeto tem uma SED com formato característico:
+        </p>
+        <ul>
+          <li><b>Estrela:</b> se parece com a curva de um <em>corpo negro</em>, com um pico que depende
+            da temperatura. Estrelas quentes têm o pico no azul; estrelas frias, no vermelho.</li>
+          <li><b>Galáxia:</b> é a soma da luz de bilhões de estrelas. Costuma ter uma “quebra” perto de
+            400 nm, porque o gás nas atmosferas das estrelas absorve a luz abaixo desse comprimento de onda.</li>
+          <li><b>Quasar:</b> é mais plana e forte no ultravioleta, com linhas de emissão largas e intensas,
+            vindas do gás quente que gira em volta de um buraco negro supermassivo.</li>
+        </ul>
+        <p>
+          As cinco magnitudes funcionam como <b>cinco “amostras” da SED</b>, uma em cada filtro. É por
+          isso que elas carregam informação sobre o tipo do objeto.
+        </p>
+
+        <figure class="sed-interativo">
+          <div class="sed-controles">
+            <div class="sed-tipos" role="radiogroup" aria-label="Tipo de objeto">
+              <button type="button" class="sed-tipo" data-sed="estrela" aria-pressed="false">Estrela</button>
+              <button type="button" class="sed-tipo" data-sed="galaxia" aria-pressed="true">Galáxia</button>
+              <button type="button" class="sed-tipo" data-sed="quasar" aria-pressed="false">Quasar</button>
+            </div>
+            <label class="sed-redshift">
+              <span>redshift <output id="sed-z-valor">0,00</output></span>
+              <input type="range" id="sed-z" min="0" max="3" step="0.01" value="0">
+            </label>
+          </div>
+          <svg id="sed-grafico" viewBox="0 0 720 300" role="img"
+               aria-label="Curva de energia por comprimento de onda e as faixas dos cinco filtros do SDSS"></svg>
+          <figcaption>
+            Ilustração esquemática (fora de escala). Mova o redshift e veja a curva “escorregar”
+            para o vermelho: a luz que o objeto emitiu no ultravioleta passa a cair nos filtros
+            r, i e z. Por isso as cores de um mesmo tipo de objeto mudam com a distância.
+          </figcaption>
+        </figure>
+      </article>
+
+      <article class="cartao">
+        <h2>Redshift: o “esticamento” da luz</h2>
+        <p>
+          O Universo está em expansão. Por isso, a luz que vem de objetos distantes chega até nós
+          com o comprimento de onda <b>esticado</b>, deslocado para o lado vermelho do espectro.
+          Esse deslocamento é o <b>redshift</b> (desvio para o vermelho), representado pela letra <code>z</code>:
+        </p>
+        <p class="formula"><code>z = (λ<sub>observado</sub> − λ<sub>emitido</sub>) / λ<sub>emitido</sub></code></p>
+        <p>
+          Por exemplo: o hidrogênio emite uma linha forte em 656 nm. Se ela aparece em 984 nm,
+          o redshift é <code>(984 − 656) / 656 ≈ 0,5</code>.
+        </p>
+        <ul>
+          <li><b>Quanto maior o redshift, mais longe está o objeto</b> e mais antiga é a luz que vemos.</li>
+          <li>Estrelas da Via Láctea têm redshift praticamente <b>zero</b> (às vezes um pouco negativo,
+            quando a estrela se aproxima de nós).</li>
+          <li>No nosso dataset, a maioria das galáxias tem redshift entre 0,05 e 0,85, e a maioria dos
+            quasares entre 0,5 e 3,1, alguns chegando a 7.</li>
+        </ul>
+        <p>
+          O redshift é medido pelo <b>espectro</b> do objeto, procurando onde caíram linhas conhecidas.
+          É uma medida mais cara que a fotometria (as magnitudes), mas é o atributo mais importante
+          para o nosso modelo.
+        </p>
+      </article>
+    </section>
+
+    <!-- ======================================================= OBJETOS -->
+    <section class="pagina pagina-texto" id="objetos" data-pagina hidden>
+      <header class="cabecalho">
+        <p class="sobretitulo">As três classes</p>
+        <h1>Estrela, galáxia e quasar</h1>
+        <p class="subtitulo">
+          Numa imagem de telescópio, os três podem parecer só pontos de luz.
+          O que os diferencia é a natureza e a distância de cada um.
+        </p>
+      </header>
+
+      <div class="grade-objetos">
+        <article class="cartao objeto objeto-estrela">
+          <h2>Estrela</h2>
+          <p>
+            Uma esfera de gás muito quente que produz energia por <b>fusão nuclear</b> no seu núcleo,
+            como o Sol. As estrelas que o SDSS observa estão <b>dentro da nossa galáxia</b>, a Via Láctea,
+            a no máximo algumas dezenas de milhares de anos-luz.
+          </p>
+          <h3>Como aparecem nos dados</h3>
+          <ul>
+            <li>Redshift praticamente <b>zero</b>: estão perto e não se afastam com a expansão do Universo.</li>
+            <li>Cor depende da temperatura: estrelas quentes são azuladas; frias, avermelhadas.</li>
+          </ul>
+          <dl class="numeros">
+            <div><dt>redshift típico</dt><dd>0,000</dd></div>
+          </dl>
+        </article>
+
+        <article class="cartao objeto objeto-galaxia">
+          <h2>Galáxia</h2>
+          <p>
+            Um sistema com <b>bilhões de estrelas</b>, além de gás, poeira e matéria escura, mantidos
+            juntos pela gravidade. A Via Láctea é uma delas. As galáxias do SDSS estão a centenas de
+            milhões ou bilhões de anos-luz.
+          </p>
+          <h3>Como aparecem nos dados</h3>
+          <ul>
+            <li>Redshift <b>intermediário</b>, em geral abaixo de 1.</li>
+            <li>Cores avermelhadas, porque a luz é dominada por estrelas mais velhas e frias.</li>
+          </ul>
+          <dl class="numeros">
+            <div><dt>redshift típico</dt><dd>0,46</dd></div>
+          </dl>
+        </article>
+
+        <article class="cartao objeto objeto-quasar">
+          <h2>Quasar</h2>
+          <p>
+            O <b>núcleo extremamente luminoso</b> de uma galáxia distante. No centro há um
+            <b>buraco negro supermassivo</b>, com milhões ou bilhões de vezes a massa do Sol, engolindo
+            gás. Esse gás esquenta e brilha tanto que ofusca a galáxia inteira. O nome vem de
+            “quasi-stellar”: por estarem muito longe, parecem pontos, como estrelas.
+          </p>
+          <h3>Como aparecem nos dados</h3>
+          <ul>
+            <li>Redshift <b>alto</b>, muitas vezes acima de 1: estão entre os objetos mais distantes do dataset.</li>
+            <li>Muito brilho no ultravioleta: cor <code>u − g</code> baixa (~0,4, contra ~1,6 das galáxias).</li>
+          </ul>
+          <dl class="numeros">
+            <div><dt>redshift típico</dt><dd>1,62</dd></div>
+          </dl>
+        </article>
+      </div>
+
+      <article class="cartao">
+        <h2>Onde o modelo se confunde</h2>
+        <p>
+          As estrelas são fáceis: o redshift perto de zero já as separa. A dificuldade está entre
+          <b>galáxias e quasares com redshift entre ~0,5 e ~1</b>, faixa em que as duas classes se
+          misturam. Nesses casos, o modelo depende das cores, e cerca de 8% dos quasares acabam
+          classificados como galáxia.
+        </p>
+      </article>
+    </section>
+
+    <!-- ========================================================== SDSS -->
+    <section class="pagina pagina-texto" id="sdss" data-pagina hidden>
+      <header class="cabecalho">
+        <p class="sobretitulo">Origem dos dados</p>
+        <h1>O SDSS e os dados</h1>
+        <p class="subtitulo">Um dos maiores mapas do céu já feitos.</p>
+      </header>
+
+      <article class="cartao">
+        <h2>O que é o SDSS</h2>
+        <p>
+          O <b>Sloan Digital Sky Survey</b> é um levantamento astronômico que, desde 2000, fotografa
+          e mede o espectro de milhões de objetos. Ele usa um telescópio dedicado de 2,5 metros no
+          Observatório de Apache Point, no Novo México (EUA).
+        </p>
+        <p>O trabalho tem duas etapas, que correspondem às colunas do nosso dataset:</p>
+        <ul>
+          <li><b>Imagem (fotometria):</b> a câmera fotografa grandes áreas do céu nos cinco filtros
+            u, g, r, i e z. Daí vêm as <b>magnitudes</b>.</li>
+          <li><b>Espectroscopia:</b> para os objetos selecionados, a luz é levada por fibras ópticas
+            até espectrógrafos, que a decompõem em comprimentos de onda. Daí vêm o <b>redshift</b> e a
+            <b>classe</b> (estrela, galáxia ou quasar), que é o rótulo que o modelo aprende.</li>
+        </ul>
+        <p>
+          Os dados são liberados em versões chamadas <em>Data Releases</em>. A usada aqui é o
+          <b>DR17</b>, de dezembro de 2021, a última da quarta fase do projeto (SDSS-IV).
+        </p>
+        <p><a class="link-externo" href="https://www.sdss.org" target="_blank" rel="noopener noreferrer">Site oficial do SDSS ↗</a></p>
+      </article>
+
+      <article class="cartao">
+        <h2>O dataset usado</h2>
+        <p>
+          Os dados vêm do <b>Stellar Classification Dataset – SDSS17</b>, publicado no Kaggle por
+          fedesoriano: <b>100 mil objetos</b> do DR17, cada um com 17 atributos e a classe.
+        </p>
+        <p>
+          <a class="link-externo" href="https://www.kaggle.com/datasets/fedesoriano/stellar-classification-dataset-sdss17"
+             target="_blank" rel="noopener noreferrer">Dataset no Kaggle ↗</a>
+        </p>
+
+        <h3>O que usamos e o que descartamos</h3>
+        <div class="tabela-rolavel">
+          <table>
+            <thead><tr><th>Colunas</th><th>Decisão</th><th>Motivo</th></tr></thead>
+            <tbody>
+              <tr><td><code>u g r i z</code>, <code>redshift</code></td><td class="usado">usadas</td><td>Medidas físicas do objeto</td></tr>
+              <tr><td><code>class</code></td><td class="usado">alvo</td><td>O que o modelo prevê</td></tr>
+              <tr><td><code>obj_ID</code>, <code>run_ID</code>, <code>rerun_ID</code>, <code>cam_col</code>, <code>field_ID</code>, <code>fiber_ID</code></td><td class="descartado">descartadas</td><td>Identificadores da observação, não do objeto</td></tr>
+              <tr><td><code>spec_obj_ID</code>, <code>plate</code>, <code>MJD</code></td><td class="descartado">descartadas</td><td>Risco de vazamento de informação, uma vez que algumas placas eram montadas para buscar quasares</td></tr>
+              <tr><td><code>alpha</code>, <code>delta</code></td><td class="descartado">descartadas</td><td>A posição no céu não define o tipo do objeto</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Também removemos <b>1 objeto</b> com magnitude −9999, um valor que o SDSS usa para indicar
+          “medida não disponível”. As classes são desbalanceadas: 59% galáxias, 22% estrelas e 19% quasares.
+        </p>
+
+        <h3>Distribuição do redshift</h3>
+        <figure class="figura">
+          <img src="img/distribuicao-redshift.png" alt="Gráficos da distribuição do redshift por classe: as estrelas ficam em torno de zero, as galáxias em geral abaixo de 1 e os quasares se espalham até cerca de 7.">
+          <figcaption>
+            As estrelas ficam concentradas perto de zero, as galáxias em valores intermediários
+            (em geral abaixo de 1) e os quasares se espalham até cerca de 7. Galáxias e quasares se
+            sobrepõem entre ~0,5 e ~1, e é aí que o modelo mais erra.
+          </figcaption>
+        </figure>
+      </article>
+    </section>
+
+    <!-- ======================================================== MODELO -->
+    <section class="pagina pagina-texto" id="modelo" data-pagina hidden>
+      <header class="cabecalho">
+        <p class="sobretitulo">Machine learning</p>
+        <h1>O modelo</h1>
+        <p class="subtitulo">Como a previsão é feita e quão bem ela funciona.</p>
+      </header>
+
+      <article class="cartao">
+        <h2>Do dado à previsão</h2>
+        <ol class="fluxo">
+          <li><b>6 medidas</b><span>u, g, r, i, z e redshift</span></li>
+          <li><b>4 cores</b><span>diferenças entre filtros vizinhos</span></li>
+          <li><b>Árvore de Classificação</b><span>670 folhas, profundidade 15</span></li>
+          <li><b>Classe</b><span>estrela, galáxia ou quasar</span></li>
+        </ol>
+        <p>
+          O modelo é uma <b>Árvore de Classificação</b>: uma sequência de perguntas do tipo
+          “o redshift é menor que 0,004?”, que é a primeira pergunta da árvore e separa as estrelas, ou
+          “o redshift é maior que 1?”, que aparece logo depois. As perguntas e os limites foram aprendidos a partir dos dados. Todo o pré-processamento fica dentro do mesmo arquivo do modelo, então a aplicação
+          só precisa enviar as seis medidas.
+        </p>
+      </article>
+
+      <article class="cartao">
+        <h2>Como o modelo foi escolhido</h2>
+        <p>
+          Comparamos quatro algoritmos clássicos, testando cada um sem redimensionamento, com
+          normalização e com padronização, e otimizando os hiperparâmetros com validação cruzada.
+          Depois, cada um foi treinado com 80 mil objetos e avaliado em <b>20 mil objetos que nunca tinha visto</b>.
+        </p>
+        <div class="tabela-rolavel">
+          <table class="numerica">
+            <thead><tr><th>Algoritmo</th><th>Acurácia</th><th>F1 macro</th><th>F1 quasar</th><th>Treino</th></tr></thead>
+            <tbody>
+              <tr class="escolhido"><td>Árvore de Classificação ★</td><td>0,975</td><td>0,971</td><td>0,936</td><td>~1 s</td></tr>
+              <tr><td>SVM</td><td>0,973</td><td>0,968</td><td>0,941</td><td>~70 s</td></tr>
+              <tr><td>KNN</td><td>0,961</td><td>0,956</td><td>0,941</td><td>&lt; 1 s</td></tr>
+              <tr><td>Naive Bayes</td><td>0,931</td><td>0,924</td><td>0,848</td><td>&lt; 1 s</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          A árvore empatou com o SVM, mas foi escolhida por ter o maior F1 macro, treinar cerca de
+          70 vezes mais rápido, gerar um arquivo pequeno (~160 KB) e ser interpretável.
+        </p>
+      </article>
+
+      <article class="cartao">
+        <h2>Desempenho por classe</h2>
+        <div class="tabela-rolavel">
+          <table class="numerica">
+            <thead><tr><th>Classe</th><th>Precisão</th><th>Recall</th><th>F1</th></tr></thead>
+            <tbody>
+              <tr><td>Estrela</td><td>0,995</td><td>0,999</td><td>0,997</td></tr>
+              <tr><td>Galáxia</td><td>0,975</td><td>0,984</td><td>0,979</td></tr>
+              <tr><td>Quasar</td><td>0,951</td><td>0,921</td><td>0,936</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="nota">
+          <b>Precisão:</b> dos objetos que o modelo chamou de quasar, quantos eram quasar.
+          <b>Recall:</b> dos quasares de verdade, quantos o modelo encontrou.
+        </p>
+
+        <h3>Matriz de confusão (20 mil objetos de teste)</h3>
+        <div class="tabela-rolavel">
+          <table class="matriz">
+            <thead>
+              <tr><th>real ↓ / previsto →</th><th>Galáxia</th><th>Quasar</th><th>Estrela</th></tr>
+            </thead>
+            <tbody>
+              <tr><th>Galáxia</th><td class="m-alto">11.693</td><td class="m-baixo">178</td><td class="m-zero">18</td></tr>
+              <tr><th>Quasar</th><td class="m-medio">299</td><td class="m-alto">3.491</td><td class="m-zero">2</td></tr>
+              <tr><th>Estrela</th><td class="m-zero">4</td><td class="m-zero">0</td><td class="m-alto">4.315</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="cartao">
+        <h2>O que o modelo mais usa</h2>
+        <p>Importância de cada atributo nas decisões da árvore:</p>
+        <ul class="importancias">
+          <li><span>redshift</span><span class="barra"><span style="width:87%"></span></span><span>87,0%</span></li>
+          <li><span>r − g</span><span class="barra"><span style="width:6.3%"></span></span><span>6,3%</span></li>
+          <li><span>g</span><span class="barra"><span style="width:1.9%"></span></span><span>1,9%</span></li>
+          <li><span>r</span><span class="barra"><span style="width:1.6%"></span></span><span>1,6%</span></li>
+          <li><span>i − r</span><span class="barra"><span style="width:1%"></span></span><span>1,0%</span></li>
+          <li><span>g − u</span><span class="barra"><span style="width:0.7%"></span></span><span>0,7%</span></li>
+          <li><span>demais</span><span class="barra"><span style="width:1.7%"></span></span><span>1,7%</span></li>
+        </ul>
+        <p>
+          O redshift domina, como a física sugere. As cores aparecem logo em seguida e ajudam
+          justamente nos casos difíceis, quando só o redshift não basta.
+        </p>
+      </article>
+
+      <article class="cartao">
+        <h2>Garantia de qualidade</h2>
+        <p>
+          Antes de ser implantado, o modelo precisa passar em testes automatizados (PyTest), que
+          verificam os requisitos abaixo. Um modelo pior, como o Naive Bayes, é barrado.
+        </p>
+        <div class="tabela-rolavel">
+          <table class="numerica">
+            <thead><tr><th>Requisito</th><th>Mínimo exigido</th><th>Modelo atual</th></tr></thead>
+            <tbody>
+              <tr><td>Acurácia</td><td>≥ 0,96</td><td>0,975 ✓</td></tr>
+              <tr><td>F1 macro</td><td>≥ 0,95</td><td>0,971 ✓</td></tr>
+              <tr><td>Recall de quasar</td><td>≥ 0,90</td><td>0,921 ✓</td></tr>
+              <tr><td>Tempo por previsão</td><td>≤ 100 ms</td><td>~3 ms ✓</td></tr>
+              <tr><td>Tamanho do modelo</td><td>≤ 5 MB</td><td>~0,16 MB ✓</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="scripts.js"></script>
+</body>
+</html>
