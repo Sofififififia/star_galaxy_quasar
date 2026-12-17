@@ -131,3 +131,8 @@ O modelo foi treinado com o **scikit-learn 1.10.0**, a mesma versão fixada no `
 - **Privilégio mínimo:** a API expõe só a rota de predição. Não há rotas para treinar, substituir ou baixar o modelo.
 - **Erros sem detalhes internos:** falhas inesperadas são registradas no log do servidor, e o cliente recebe só uma mensagem genérica.
 - **Dados:** o dataset não contém dados pessoais. Os identificadores das observações foram descartados no notebook (minimização de dados).
+
+
+## Link para o vídeo de explicação no Youtube:
+
+https://youtu.be/QBheuDskT9Y
