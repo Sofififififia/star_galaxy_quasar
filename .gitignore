@@ -6,3 +6,5 @@ venv/
 env/
 .ipynb_checkpoints/
 .DS_Store
+notebook/*.pkl
+notebook/golden_dataset_sdss.csv

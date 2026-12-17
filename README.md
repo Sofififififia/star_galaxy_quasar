@@ -4,7 +4,7 @@ MVP da Pós-graduação em Engenharia de Software da PUC-Rio (sprint *Qualidade 
 
 O projeto treina um modelo de *machine learning* que classifica objetos do céu como **estrela**, **galáxia** ou **quasar** a partir das magnitudes nos cinco filtros do telescópio (u, g, r, i, z) e do redshift. Os dados vêm do *Sloan Digital Sky Survey – DR17*. O modelo é embarcado em uma aplicação *full stack* simples.
 
-- **Notebook no Colab:** [`LINK DO COLAB`](https://colab.research.google.com/github/Sofififififia/star_galaxy_quasar/blob/main/notebook/MVP_Classificacao_SDSS.ipynb?authuser=2#scrollTo=29eecac2)
+- **Notebook no Colab:** [`LINK DO COLAB`](https://colab.research.google.com/github/Sofififififia/star_galaxy_quasar/blob/main/notebook/MVP_Classificacao_SDSS.ipynb)
 - **Vídeo de apresentação:** [`LINK DO VIDEO`](https://youtu.be/QBheuDskT9Y)
 
 ## Estrutura do repositório
